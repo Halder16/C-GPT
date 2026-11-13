@@ -237,6 +237,57 @@ void test_mat_mult() {
 }
 
 
+void test_matrix_class() {
+    Matrix column(3, 1);
+    column(0, 0) = 1;
+    column(1, 0) = 2;
+    column(2, 0) = 3;
+
+    const Matrix row = column.transpose();
+    assert(row(0, 0) == 1 && row(0, 1) == 2 && row(0, 2) == 3);
+
+    const Matrix outer = column * row;
+    const float expected[3][3] = {{1, 2, 3}, {2, 4, 6}, {3, 6, 9}};
+    for (size_t i = 0; i < 3; ++i)
+        for (size_t j = 0; j < 3; ++j)
+            assert(outer(i, j) == expected[i][j]);
+
+    const Matrix inner = row * column;
+    assert(inner(0, 0) == 14);
+
+    Matrix rectangle(2, 3);
+    for (size_t i = 0; i < 2; ++i)
+        for (size_t j = 0; j < 3; ++j)
+            rectangle(i, j) = 3 * i + j + 1;
+    const Matrix transposed = rectangle.transpose();
+    const Matrix restored = transposed.transpose();
+    for (size_t i = 0; i < 2; ++i)
+        for (size_t j = 0; j < 3; ++j) {
+            assert(transposed(j, i) == rectangle(i, j));
+            assert(restored(i, j) == rectangle(i, j));
+        }
+
+    // Invalid columns can alias valid storage unless both dimensions are checked.
+    bool threw = false;
+    try { column(0, 1) = 42; }
+    catch (const out_of_range&) { threw = true; }
+    assert(threw);
+    threw = false;
+    try { (void)column(3, 0); }
+    catch (const out_of_range&) { threw = true; }
+    assert(threw);
+    threw = false;
+    try { (void)row(1, 0); }
+    catch (const out_of_range&) { threw = true; }
+    assert(threw);
+    threw = false;
+    try { (void)row(0, 3); }
+    catch (const out_of_range&) { threw = true; }
+    assert(threw);
+
+    cout << "[PASS] Matrix class transpose, products, and bounds\n";
+}
+
 // ==========================================
 // RUN ALL TESTS
 // ==========================================
@@ -250,6 +301,7 @@ void run_all_tests() {
     test_softmax();
     test_cross_entropy();
     test_mat_mult();
+    test_matrix_class();
 
     cout << "\nAll tests passed!\n";
 }

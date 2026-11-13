@@ -195,7 +195,7 @@ Gradients NeuralNetwork::backward_prop(const vector<float>& X, const ForwardCach
     grads.db.resize(layers.size());
 
     int num_layers = layers.size();
-    int num_classes = (int)layers.back().weights.size(); //output layer size
+    // int num_classes = (int)layers.back().weights.size(); //output layer size
 
     vector<float> dZ = cache.a.back(); // a[L] = output activations
     dZ[correct_label] -= 1.0f; // dL/dZ = A - Y_one_hot

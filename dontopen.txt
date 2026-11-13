@@ -1,1 +1,10 @@
 bro is not getting a job.
+
+
+
+steps:
+1. read the text file, (shakespeare ofc)
+	-> separate out the chars, sort them
+	-> write encode and decode with appropriate mechanism [concert text into numbers, in case you were feeling stupid - look at how openai and google do this, in their github repos]
+	-> read the data again, separate into training and val sections
+	->

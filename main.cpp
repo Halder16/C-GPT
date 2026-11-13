@@ -6,12 +6,29 @@
 #include "./include/mnist.h"
 #include "./tests/test_basic.h"
 #include "./include/network.h"
+#include "./include/read_text.h"
 
 using namespace std;
 
 
 void run_tests(){
     run_all_tests();
+}
+
+void test_matrix(){
+    Matrix A(3, 1);
+    // Matrix B(3, 2);
+
+    // Fill A
+    A(0, 0) = 1;
+    A(1, 0) = 2;
+    A(2, 0) = 3;
+
+    Matrix At = A.transpose();
+
+    Matrix AAT = At*A;
+
+    AAT.print_matrix();
 }
 
 int main(){
@@ -24,16 +41,26 @@ int main(){
     string valLabelFilename = "./archive/t10k-labels-idx1-ubyte/t10k-labels-idx1-ubyte";
 
 
-    auto train_data = get_data(trainImgFilename, trainLabelFilename);
-    auto val_data = get_data(valImgFilename, valLabelFilename);
+    // auto train_data = get_data(trainImgFilename, trainLabelFilename);
+    // auto val_data = get_data(valImgFilename, valLabelFilename);
 
-    NeuralNetwork nn;
-    nn.add_layer(784, 128);
-    // nn.add_layer(64);
-    // nn.add_layer(32);
-    nn.add_layer(10);
+    // NeuralNetwork nn;
+    // nn.add_layer(784, 128);
+    // // nn.add_layer(64);
+    // // nn.add_layer(32);
+    // nn.add_layer(10);
 
-    nn.gradient_descent(train_data, 0.01f, 100, val_data);
+    // nn.gradient_descent(train_data, 0.01f, 100, val_data);
+
+    // test_matrix();
+
+    string filename = "./input.txt";
+    string text = read_shi(filename,1000);
+    
+
+    auto [train_data, val_data] = get_data(text);
+    print_vector(train_data);
+    print_vector(val_data);
 
     return 0;
 }
