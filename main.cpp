@@ -15,6 +15,7 @@ void run_tests(){
     run_all_tests();
 }
 
+
 void test_matrix(){
     Matrix A(3, 1);
     // Matrix B(3, 2);
@@ -31,7 +32,8 @@ void test_matrix(){
     AAT.print_matrix();
 }
 
-int main(){
+
+void testBasicNeural(){
     //train
     string trainImgFilename = "./archive/train-images-idx3-ubyte/train-images-idx3-ubyte";
     string trainLabelFilename = "./archive/train-labels-idx1-ubyte/train-labels-idx1-ubyte";
@@ -41,33 +43,43 @@ int main(){
     string valLabelFilename = "./archive/t10k-labels-idx1-ubyte/t10k-labels-idx1-ubyte";
 
 
-    // auto train_data = get_data(trainImgFilename, trainLabelFilename);
-    // auto val_data = get_data(valImgFilename, valLabelFilename);
+    auto train_data = get_data(trainImgFilename, trainLabelFilename);
+    auto val_data = get_data(valImgFilename, valLabelFilename);
 
-    // NeuralNetwork nn;
-    // nn.add_layer(784, 128);
-    // // nn.add_layer(64);
-    // // nn.add_layer(32);
-    // nn.add_layer(10);
+    NeuralNetwork nn;
+    nn.add_layer(784, 128);
+    // nn.add_layer(64);
+    // nn.add_layer(32);
+    nn.add_layer(10);
 
-    // nn.gradient_descent(train_data, 0.01f, 100, val_data);
+    nn.gradient_descent(train_data, 0.01f, 100, val_data);
+}
 
-    // test_matrix();
 
+
+int main(){
     string filename = "./input.txt";
-    string text = read_shi(filename,1000);
-    
+    TextDataset dataset;
+    dataset.read_shi(filename,1000);
+    dataset.data(0.9f);
+    // print_vector(train_data);
+    // print_vector(val_data);
+    // auto [X,Y] = dataset.get_batch(Split::Train);
 
-    auto [train_data, val_data] = get_data(text);
-    print_vector(train_data);
-    print_vector(val_data);
+
+    BigramModel model(dataset.get_vocab_size());
+    model.train(dataset, 100000, 0.15f);
+
+    vector<vector<int>> context{{0}};
+    auto generated = model.generate(context, 100);
+    cout << dataset.decode_vocab(generated[0]) << '\n';
 
     return 0;
 }
 
 
 /*
-accuracy achieved at last epoch:
+accuracy achieved at last epoch (for the simple neural network only):
 1. with a single hidden [784->128->10] layer -> 98.23 (97.54 on latest)
 2. [784->32->10] -> 96.59
 3. [784->64->10] -> 97.37
